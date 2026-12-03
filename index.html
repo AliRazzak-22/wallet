@@ -408,8 +408,11 @@ $('cfYes').onclick=function(){
   var id=victim,btn=$('cfYes');
   if(!id||!W){closeC();return}
   btn.disabled=true;$('cfErr').textContent='';
-  W.child('transactions').transaction(function(node){
-    var v=node.val();if(!v)return;
+  /* التمرير الأول للمعاملة يستلم null على هذا المسار (الاشتراك بقيد limitToLast لا يملّأ كاشه)، وإرجاع undefined يُجهِضها فوراً: نقدّم نسخة القائمة المحلية حتى يصل التمرير الحقيقي ببيانات الخادم */
+  var local={};st.log.forEach(function(r){local[r.id]={type:r.t,amount:r.a,details:r.d||'',ts:r.ts,balanceAfter:r.b}});
+  W.child('transactions').transaction(function(v){
+    if(v===null)v=local;
+    if(!v)return;
     var out={},run=0,gone=null;
     Object.keys(v).sort().forEach(function(k){
       var t=v[k];if(!t)return;
